@@ -1,0 +1,22 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local datasets and generated data
+data/
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# Local editor settings
+.vscode/
+
+# Local environment variables
+.env
+.env.*
+
+# Local project handoff
+PROJECT_HANDOFF.md
