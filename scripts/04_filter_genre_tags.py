@@ -6,9 +6,14 @@ from tempfile import NamedTemporaryFile
 
 import pandas as pd
 
+if __package__:
+    from . import project_paths as paths
+else:
+    import project_paths as paths
+
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 REFERENCE_PATH = DATA_DIR / "reference" / "musicbrainz_genre_aliases.csv"
-TAG_PATH = DATA_DIR / "processed" / "id_tags_dict.tsv"
+TAG_PATH = paths.METADATA / "id_tags_dict.tsv"
 OUTPUT_PATH = TAG_PATH.with_name("id_tags_genres_only.tsv")
 TAG_COLUMN = "(tag, weight)"
 

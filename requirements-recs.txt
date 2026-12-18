@@ -1,5 +1,6 @@
 duckdb==2.0.1
 implicit==0.7.3
+lightgbm==4.7.0
 scipy==1.18.1
 numpy==2.5.5
 threadpoolctl==3.8.0

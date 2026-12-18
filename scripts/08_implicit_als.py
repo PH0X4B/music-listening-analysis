@@ -55,7 +55,7 @@ def confidence_matrix(counts, weighting):
 
 
 def popularity_hits(split, targets):
-    results = split.parent / f"{split.name}_popularity_validation"
+    results = baseline.paths.retrieval(split, "popularity")
     hits = set()
     with gzip.open(results / "candidates.tsv.gz", "rt", encoding="utf-8", newline="") as file:
         reader = csv.reader(file, delimiter="\t")
@@ -100,13 +100,12 @@ def export_candidates(model, matrix, users, tracks, targets, output, source="als
 
 def run(split, variants, sample_users, threads):
     targets = baseline.load_holdouts(split / "validation.tsv")
-    suffix = ""
     if sample_users:
         selected = random.Random(SEED).sample(sorted(targets), sample_users)
         targets = {user: targets[user] for user in selected}
-        suffix = f"_sample{sample_users}"
-    destinations = {v: split.parent / f"{split.name}_als_{v}_validation{suffix}" for v in variants}
+    destinations = {v: baseline.paths.retrieval(split, f"als_{v}", sample_users) for v in variants}
     for destination in destinations.values():
+        destination.parent.mkdir(parents=True, exist_ok=True)
         if destination.exists():
             raise FileExistsError(f"Results already exist: {destination}")
 

@@ -5,9 +5,14 @@ from pathlib import Path
 
 import pandas as pd
 
+if __package__:
+    from . import project_paths as paths
+else:
+    import project_paths as paths
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 INPUT_PATH = PROJECT_ROOT / "data" / "raw" / "id_tags_dict.tsv.bz2"
-OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "id_tags_dict.tsv"
+OUTPUT_PATH = paths.METADATA / "id_tags_dict.tsv"
 TAG_COLUMN = "(tag, weight)"
 
 

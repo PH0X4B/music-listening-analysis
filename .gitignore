@@ -5,9 +5,25 @@
 # Python cache
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
 # Local datasets and generated data
 data/
+
+# Temporary DuckDB files and experiment exports outside data/
+.tmp/
+*.duckdb
+*.duckdb.wal
+*.duckdb.tmp/
+work.db
+work.db.wal
+work.db.tmp/
+candidates.tsv.gz
+candidates.parquet
+target_ranks.tsv
+model.pt
+model.npz
+model.txt
 
 # Notebook checkpoints
 .ipynb_checkpoints/

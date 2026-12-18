@@ -11,11 +11,13 @@ from tempfile import TemporaryDirectory
 import duckdb
 
 if __package__:
+    from . import project_paths as paths
     from .retrieval_metrics import CUTOFFS, evaluate_ranks
 else:
+    import project_paths as paths
     from retrieval_metrics import CUTOFFS, evaluate_ranks
 
-SPLIT = Path(__file__).resolve().parents[1] / "data/processed/listening_split_hash42"
+SPLIT = paths.OUTER
 HEADER = ["user_id", "track_id", "count"]
 
 
@@ -47,7 +49,8 @@ def train_popularity(paths):
 
 
 def evaluate(split=SPLIT, stage="validation"):
-    destination = split.parent / f"{split.name}_popularity_{stage}"
+    destination = paths.retrieval(split, "popularity", stage=stage)
+    destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists():
         raise FileExistsError(f"Results already exist: {destination}")
     train = split / "train.tsv"

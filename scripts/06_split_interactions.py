@@ -9,9 +9,14 @@ from tempfile import TemporaryDirectory
 
 import duckdb
 
-DATA = Path(__file__).resolve().parents[1] / "data"
+if __package__:
+    from . import project_paths as paths
+else:
+    import project_paths as paths
+
+DATA = paths.DATA
 RAW = DATA / "raw" / "userid_trackid_count.tsv.bz2"
-SPLIT = DATA / "processed" / "listening_split_hash42"
+SPLIT = paths.OUTER
 SOURCE_ROWS = 50_016_042
 SEED = 42
 COLUMNS = {"user_id": "VARCHAR", "track_id": "VARCHAR", "count": "BIGINT"}
@@ -20,6 +25,7 @@ COLUMNS = {"user_id": "VARCHAR", "track_id": "VARCHAR", "count": "BIGINT"}
 def build_split(source=RAW, destination=SPLIT, expected_rows=SOURCE_ROWS):
     if destination.exists():
         raise FileExistsError(f"Reuse the existing split: {destination}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=destination.parent) as scratch:
         work = Path(scratch)
         if source.suffix == ".bz2":

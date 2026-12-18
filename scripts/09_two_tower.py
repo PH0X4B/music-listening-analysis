@@ -22,7 +22,7 @@ GROUP = 128
 BATCH = 4096
 LR = 0.003
 TEMPERATURE = 0.12
-GENRES = als.baseline.SPLIT.parent / "track_genre_features.tsv"
+GENRES = als.baseline.paths.GENRES
 
 
 def content_features(tracks, path):
@@ -135,8 +135,7 @@ class ExactRetrieval:
         return ids.cpu().numpy(), values.cpu().numpy()
 
 
-def linear_als_hits(split, suffix, targets):
-    folder = split.parent / f"{split.name}_als_linear_validation{suffix}"
+def linear_als_hits(folder, targets):
     hits = set()
     with gzip.open(folder / "candidates.tsv.gz", "rt", encoding="utf-8", newline="") as file:
         reader = csv.reader(file, delimiter="\t")
@@ -153,20 +152,19 @@ def linear_als_hits(split, suffix, targets):
 
 def run(split, variants, sample, epochs, device):
     targets = als.baseline.load_holdouts(split / "validation.tsv")
-    suffix = ""
     if sample:
         cohort = random.Random(SEED).sample(sorted(targets), sample)
         targets = {u: targets[u] for u in cohort}
-        suffix = f"_sample{sample}"
-    outputs = {v: split.parent / f"{split.name}_two_tower_{v}_validation{suffix}" for v in variants}
+    outputs = {v: als.baseline.paths.retrieval(split, f"two_tower_{v}", sample) for v in variants}
     for path in outputs.values():
+        path.parent.mkdir(parents=True, exist_ok=True)
         if path.exists():
             raise FileExistsError(path)
     matrix, users, songs = als.training_matrix(split / "train.tsv", targets)
     print(f"Training on {matrix.nnz:,} pairs, {len(users):,} users, {len(songs):,} songs on {device}.", flush=True)
     history = torch.from_numpy(packed_history(matrix)).to(device)
-    reference_dir = split.parent / f"{split.name}_als_linear_validation{suffix}"
-    reference = linear_als_hits(split, suffix, targets) if reference_dir.exists() else None
+    reference_dir = als.baseline.paths.retrieval(split, "als_linear", sample)
+    reference = linear_als_hits(reference_dir, targets) if reference_dir.exists() else None
     catalog = set(songs)
     for variant, path in outputs.items():
         features, genres = content_features(songs, GENRES) if variant == "genre" else (None, [])

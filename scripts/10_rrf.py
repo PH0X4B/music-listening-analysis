@@ -34,7 +34,8 @@ def fused_candidates(db):
 
 
 def run(split):
-    destination = split.parent / f"{split.name}_rrf_validation"
+    destination = baseline.paths.retrieval(split, "rrf")
+    destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists():
         raise FileExistsError(f"Results already exist: {destination}")
     with TemporaryDirectory(dir=split.parent) as scratch:
@@ -43,7 +44,7 @@ def run(split):
         with duckdb.connect(str(Path(scratch) / "work.db"),
                             config={"threads": 4, "memory_limit": "3GB"}) as db:
             for alias, model in SOURCES.items():
-                folder = split.parent / f"{split.name}_{model}_validation"
+                folder = baseline.paths.retrieval(split, model)
                 columns = {"user_id": "VARCHAR", "track_id": "VARCHAR", f"{alias}_rank": "INTEGER",
                            f"{alias}_score": "BIGINT" if alias == "popularity" else "DOUBLE"}
                 db.read_csv(str(folder / "candidates.tsv.gz"), delimiter="\t", header=True,
